@@ -20,8 +20,3 @@ where tgrelid = 'public.empathy_comments'::regclass and not tgisinternal;
 
 -- 4) Row count, to compare after the migration (must not change)
 select count(*) as comments, count(distinct post_id) as channels from empathy_comments;
-
--- 5) Only linked employees can edit/delete their posts once the owner policies are on
-select count(*) filter (where auth_user_id is not null) as linked,
-       count(*)                                         as employees
-from employees;
