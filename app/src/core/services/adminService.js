@@ -9,7 +9,7 @@ export async function login(username, password) {
   const email = username.includes('@') ? username : `${username}@ds.internal`
   const { data, error } = await supabase.auth.signInWithPassword({ email, password })
   if (error) throw new Error(error.message)
-  const role = data.user?.user_metadata?.role
+  const role = data.user?.app_metadata?.role
   if (role !== 'admin') {
     await supabase.auth.signOut()
     throw new Error('ไม่มีสิทธิ์ admin')

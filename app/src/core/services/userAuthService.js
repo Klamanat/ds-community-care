@@ -50,7 +50,7 @@ export async function setPasscode(empCode, passcode) {
 
   // 3. Link auth user to employee row (after session is established)
   if (signUpData?.session) {
-    await supabase.rpc('link_auth_user', { p_emp_code: code }).catch(() => {})
+    await supabase.rpc('link_auth_user', { p_emp_code: code, p_passcode: passcode })
   }
 
   return true
@@ -107,14 +107,20 @@ export async function login(empCode, passcode = '') {
     if (rpcErr) throw new Error(rpcErr.message)
     if (!valid) throw new Error('รหัสพนักงานหรือรหัสผ่านไม่ถูกต้อง กรุณาลองใหม่')
 
-    // Migrate: create Supabase auth user in background (non-fatal)
-    supabase.auth.signUp({ email, password: passcode })
-      .then(async ({ data: su }) => {
-        if (su?.session) {
-          await supabase.rpc('link_auth_user', { p_emp_code: code }).catch(() => {})
-        }
-      })
-      .catch(() => {})
+    // Migrate: create the Supabase auth user and link it (non-fatal).
+    // Awaited so the anonymous fallback below cannot replace the new session mid-link.
+    try {
+      const { data: su } = await supabase.auth.signUp({ email, password: passcode })
+      // Account may already exist but never got linked: sign in to it instead
+      const session =
+        su?.session ??
+        (await supabase.auth.signInWithPassword({ email, password: passcode })).data?.session
+      if (session) {
+        await supabase.rpc('link_auth_user', { p_emp_code: code, p_passcode: passcode })
+      }
+    } catch {
+      // login already verified; linking is retried on the next login
+    }
 
     // Fallback: ensure at least an anonymous session for RLS 'authenticated' role
     const { data: { session } } = await supabase.auth.getSession()

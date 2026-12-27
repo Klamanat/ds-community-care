@@ -56,7 +56,7 @@ describe('adminService', () => {
   describe('login', () => {
     it('logs in successfully with username', async () => {
       supabase.auth.signInWithPassword.mockResolvedValue({
-        data: { user: { user_metadata: { role: 'admin', name: 'Admin One' } } },
+        data: { user: { app_metadata: { role: 'admin' }, user_metadata: { name: 'Admin One' } } },
         error: null,
       })
       const result = await svc.login('admin1', 'pass123')
@@ -69,7 +69,7 @@ describe('adminService', () => {
 
     it('logs in successfully with email', async () => {
       supabase.auth.signInWithPassword.mockResolvedValue({
-        data: { user: { user_metadata: { role: 'admin', name: 'Big Boss' } } },
+        data: { user: { app_metadata: { role: 'admin' }, user_metadata: { name: 'Big Boss' } } },
         error: null,
       })
       const result = await svc.login('boss@ds.internal', 'pass456')
@@ -82,7 +82,7 @@ describe('adminService', () => {
 
     it('falls back to username when no metadata name', async () => {
       supabase.auth.signInWithPassword.mockResolvedValue({
-        data: { user: { user_metadata: { role: 'admin' } } },
+        data: { user: { app_metadata: { role: 'admin' } } },
         error: null,
       })
       const result = await svc.login('admin1', 'pass')
@@ -91,7 +91,7 @@ describe('adminService', () => {
 
     it('throws when role is not admin', async () => {
       supabase.auth.signInWithPassword.mockResolvedValue({
-        data: { user: { user_metadata: { role: 'user' } } },
+        data: { user: { app_metadata: { role: 'user' } } },
         error: null,
       })
       await expect(svc.login('user1', 'pass')).rejects.toThrow('ไม่มีสิทธิ์ admin')

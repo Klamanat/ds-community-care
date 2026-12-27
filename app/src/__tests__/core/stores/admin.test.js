@@ -156,7 +156,7 @@ describe('admin store', () => {
         data: {
           session: {
             user: {
-              user_metadata: { role: 'admin', name: 'SessionAdmin' },
+              app_metadata: { role: 'admin' }, user_metadata: { name: 'SessionAdmin' },
             },
           },
         },
@@ -180,7 +180,7 @@ describe('admin store', () => {
         data: {
           session: {
             user: {
-              user_metadata: { role: 'user', name: 'NormalUser' },
+              app_metadata: { role: 'user' }, user_metadata: { name: 'NormalUser' },
             },
           },
         },

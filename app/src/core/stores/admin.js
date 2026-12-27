@@ -10,9 +10,9 @@ export const useAdminStore = defineStore('admin', () => {
 
   // Restore admin session on page reload
   supabase.auth.getSession().then(({ data: { session } }) => {
-    if (session?.user?.user_metadata?.role === 'admin') {
+    if (session?.user?.app_metadata?.role === 'admin') {
       adminName.value = session.user.user_metadata?.name || adminName.value
-    } else if (session && session.user?.user_metadata?.role !== 'admin') {
+    } else if (session && session.user?.app_metadata?.role !== 'admin') {
       // Logged in as non-admin — don't expose admin state
       adminName.value = ''
       localStorage.removeItem('admin_name')

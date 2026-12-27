@@ -284,18 +284,38 @@ describe('empathyService', () => {
   })
 
   describe('updatePost', () => {
+    function mockAffected(rows) {
+      supabase.eq.mockReturnValueOnce(supabase)
+      supabase.select.mockResolvedValueOnce({ data: rows, error: null })
+    }
+
     it('updates a post text by id', async () => {
-      supabase.eq.mockResolvedValue({ error: null })
+      mockAffected([{ id: 'post1' }])
       await updatePost('post1', 'New text')
       expect(supabase.from).toHaveBeenCalledWith('empathy_posts')
+    })
+
+    it('throws when the database changed no row', async () => {
+      mockAffected([])
+      await expect(updatePost('post1', 'New text')).rejects.toThrow('not allowed')
     })
   })
 
   describe('deletePost', () => {
+    function mockAffected(rows) {
+      supabase.eq.mockReturnValueOnce(supabase)
+      supabase.select.mockResolvedValueOnce({ data: rows, error: null })
+    }
+
     it('deletes a post by id', async () => {
-      supabase.eq.mockResolvedValue({ error: null })
+      mockAffected([{ id: 'post1' }])
       await deletePost('post1')
       expect(supabase.from).toHaveBeenCalledWith('empathy_posts')
+    })
+
+    it('throws when the database changed no row', async () => {
+      mockAffected([])
+      await expect(deletePost('post1')).rejects.toThrow('not allowed')
     })
   })
 

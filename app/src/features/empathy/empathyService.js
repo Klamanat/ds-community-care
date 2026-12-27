@@ -321,19 +321,25 @@ export async function addComment(channelId, empathyPostId, text, authorName, par
 }
 
 export async function updatePost(id, text) {
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from('empathy_posts')
     .update({ text })
     .eq('id', id)
+    .select('id')
   if (error) throw new Error(error.message)
+  // RLS rejects silently: no error, just no affected row
+  if (!data?.length) throw new Error('not allowed')
 }
 
 export async function deletePost(id) {
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from('empathy_posts')
     .delete()
     .eq('id', id)
+    .select('id')
   if (error) throw new Error(error.message)
+  // RLS rejects silently: no error, just no affected row
+  if (!data?.length) throw new Error('not allowed')
 }
 
 export async function updateComment(id, text) {

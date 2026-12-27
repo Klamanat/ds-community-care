@@ -135,7 +135,7 @@ router.beforeEach(async (to) => {
     if (!name) return { name: 'admin-login' }
     // Secondary: verify active session still has admin role (catches revoked sessions)
     const { data: { session } } = await supabase.auth.getSession().catch(() => ({ data: { session: null } }))
-    if (session && session.user?.user_metadata?.role !== 'admin') {
+    if (session && session.user?.app_metadata?.role !== 'admin') {
       localStorage.removeItem('admin_name')
       return { name: 'admin-login' }
     }

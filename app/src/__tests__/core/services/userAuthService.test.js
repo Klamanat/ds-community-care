@@ -108,7 +108,7 @@ describe('userAuthService', () => {
 
       expect(result).toBe(true)
       // Second rpc call should be link_auth_user
-      expect(supabase.rpc).toHaveBeenCalledWith('link_auth_user', { p_emp_code: 'EMP01' })
+      expect(supabase.rpc).toHaveBeenCalledWith('link_auth_user', { p_emp_code: 'EMP01', p_passcode: expect.any(String) })
     })
   })
 
@@ -276,7 +276,30 @@ describe('userAuthService', () => {
       // The .then() callback should fire and call link_auth_user
       // Use vi.waitFor to let microtasks flush
       await vi.waitFor(() => {
-        expect(supabase.rpc).toHaveBeenCalledWith('link_auth_user', { p_emp_code: 'EMP01' })
+        expect(supabase.rpc).toHaveBeenCalledWith('link_auth_user', { p_emp_code: 'EMP01', p_passcode: expect.any(String) })
+      })
+    })
+
+    it('Path B: links an account that already exists by signing in to it', async () => {
+      supabase.from().select().eq().maybeSingle.mockResolvedValue({
+        data: makeEmp({ passcode: '*', auth_user_id: null }),
+      })
+      supabase.rpc.mockResolvedValue({ data: true, error: null })
+      supabase.auth.signUp.mockResolvedValue({
+        data: { session: null },
+        error: { message: 'User already registered' },
+      })
+      supabase.auth.signInWithPassword.mockResolvedValue({
+        data: { session: { user: { id: 'auth-123' } } },
+        error: null,
+      })
+      supabase.auth.getSession.mockResolvedValue({ data: { session: { user: { id: 'auth-123' } } } })
+
+      await login('EMP01', '123456')
+
+      expect(supabase.rpc).toHaveBeenCalledWith('link_auth_user', {
+        p_emp_code: 'EMP01',
+        p_passcode: '123456',
       })
     })
 
