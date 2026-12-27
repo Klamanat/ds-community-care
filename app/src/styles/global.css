@@ -334,6 +334,11 @@
   .c-sub { @apply text-[9px] text-white/80 font-semibold; }
 
   /* === Modal base === */
+  body.modal-open {
+    overflow: hidden;
+    position: fixed;
+    width: 100%;
+  }
   .modal-overlay {
     @apply fixed inset-0 bg-black/40 flex items-end justify-center;
     z-index: 300;
@@ -350,6 +355,12 @@
     border-radius: 24px 24px 0 0;
     max-height: calc(100dvh - 16px);
   }
+  /* iOS WebKit (incl. in-app browsers like LINE) won't enable touch-scroll
+     on an overflow:auto container nested inside a position:fixed ancestor
+     without this — otherwise overflowing modal content is simply clipped. */
+  .modal-sheet * {
+    -webkit-overflow-scrolling: touch;
+  }
   @media (min-width: 640px) {
     .modal-sheet {
       max-width: 480px;
@@ -358,6 +369,13 @@
     }
   }
   .modal-sheet.open { @apply opacity-100 scale-100; }
+  /* @mention highlight inside post/comment text — inherits surrounding
+     color so it reads fine on both light bubbles and dark photo scrims */
+  .mention {
+    font-weight: 800;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
   .modal-x-btn {
     position: absolute; top: 10px; right: 12px; z-index: 60;
     width: 30px; height: 30px; border-radius: 50%;
